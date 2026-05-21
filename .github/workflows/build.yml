@@ -146,6 +146,9 @@ jobs:
     runs-on: ubuntu-latest
     container:
       image: cimg/android:2024.01.1-ndk
+    outputs:
+      build_mode: ${{ steps.mode.outputs.build_mode }}
+      have_keystore: ${{ steps.mode.outputs.have_keystore }}
 
     steps:
       - name: Checkout
@@ -162,13 +165,42 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq libtinfo5 python3-pip
 
+      - name: Detect build mode
+        id: mode
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_BASE64 }}
+          MAXMIND_KEY: ${{ secrets.MAXMIND_LICENSE_KEY }}
+          FETCH_SCRIPT: ${{ secrets.FETCH_SERVER_LIST_SCRIPT }}
+          PROP_CH_ID: ${{ secrets.PSIPHON_PROPAGATION_CHANNEL_ID }}
+          SPONSOR_ID: ${{ secrets.PSIPHON_SPONSOR_ID }}
+        run: |
+          have_keystore=$([ -n "$KEYSTORE_B64" ] && echo true || echo false)
+          have_maxmind=$([ -n "$MAXMIND_KEY" ] && echo true || echo false)
+          have_fetch=$([ -n "$FETCH_SCRIPT" ] && echo true || echo false)
+          have_psiphon=$([ -n "$PROP_CH_ID" ] && [ -n "$SPONSOR_ID" ] && echo true || echo false)
+          if [ "$have_keystore" = "true" ] && [ "$have_psiphon" = "true" ]; then
+            build_mode=production
+          else
+            build_mode=preview
+          fi
+          {
+            echo "have_keystore=$have_keystore"
+            echo "have_maxmind=$have_maxmind"
+            echo "have_fetch=$have_fetch"
+            echo "have_psiphon=$have_psiphon"
+            echo "build_mode=$build_mode"
+          } >> "$GITHUB_OUTPUT"
+          echo "::notice::Build mode: $build_mode (keystore=$have_keystore, psiphon=$have_psiphon, maxmind=$have_maxmind, fetch=$have_fetch)"
+
       - name: Download GeoLite2 database
+        if: steps.mode.outputs.have_maxmind == 'true'
         run: |
           curl -sL "https://download.maxmind.com/app/geoip_download?edition_id=GeoLite2-Country&license_key=${{ secrets.MAXMIND_LICENSE_KEY }}&suffix=tar.gz" \
             | tar xz --strip-components=1 --wildcards '*/GeoLite2-Country.mmdb'
           mv GeoLite2-Country.mmdb app/src/main/assets/GeoLite2-Country.mmdb
 
       - name: Fetch server entries
+        if: steps.mode.outputs.have_fetch == 'true'
         run: |
           pip3 install cryptography --quiet
           printenv FETCH_SCRIPT > fetch_server_list.py
@@ -179,7 +211,14 @@ jobs:
           PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY: ${{ secrets.PSIPHON_REMOTE_SERVER_LIST_SIGNATURE_PUBLIC_KEY }}
           PSIPHON_REMOTE_SERVER_LIST_URLS_JSON: ${{ secrets.PSIPHON_REMOTE_SERVER_LIST_URLS_JSON }}
 
-      - name: Set up signing
+      - name: Empty server entries fallback
+        if: steps.mode.outputs.have_fetch != 'true'
+        run: |
+          : > server_entries.txt
+          echo "::warning::Preview build: no embedded server list. Tunnel will need a working REMOTE_SERVER_LIST_URLS_JSON to fetch one at runtime."
+
+      - name: Set up signing (real)
+        if: steps.mode.outputs.have_keystore == 'true'
         run: |
           echo "$KEYSTORE_B64" | base64 -d > release.keystore
           printf 'STORE_FILE=../release.keystore\n' > signing.properties
@@ -191,6 +230,20 @@ jobs:
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
+      - name: Set up signing (throwaway for preview)
+        if: steps.mode.outputs.have_keystore != 'true'
+        run: |
+          keytool -genkeypair -v -keystore release.keystore \
+            -alias shirokhorshid-preview \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass preview-pass -keypass preview-pass \
+            -dname "CN=ShirOKhorshid Preview, OU=Preview, O=Community, L=Tehran, ST=Tehran, C=IR"
+          printf 'STORE_FILE=../release.keystore\n' > signing.properties
+          printf 'STORE_PASSWORD=preview-pass\n' >> signing.properties
+          printf 'KEY_ALIAS=shirokhorshid-preview\n' >> signing.properties
+          printf 'KEY_PASSWORD=preview-pass\n' >> signing.properties
+          echo "::warning::Preview build signed with throwaway keystore — not for production distribution. Replace with your KEYSTORE_BASE64 secret for production."
 
       - name: Set version info
         id: version
@@ -206,6 +259,11 @@ jobs:
           export PSIPHON_EMBEDDED_SERVER_LIST_FILE=server_entries.txt
           export APP_VERSION_NAME=${{ steps.version.outputs.calver }}
           export APP_VERSION_RUN=${{ github.run_number }}
+          # Fall back to placeholder Psiphon identity for preview builds.
+          # Production builds: secrets above already populate non-empty values.
+          : "${PSIPHON_PROPAGATION_CHANNEL_ID:=00000000000000000000000000000000}"
+          : "${PSIPHON_SPONSOR_ID:=0000000000000000}"
+          export PSIPHON_PROPAGATION_CHANNEL_ID PSIPHON_SPONSOR_ID
           if [ "${{ inputs.clean_build }}" = "true" ]; then
             ./gradlew clean assembleRelease
           else
@@ -237,20 +295,21 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: shirokhorshid-apk
+          name: shirokhorshid-apk-${{ steps.mode.outputs.build_mode }}
           path: app/build/outputs/apk/release/ShirOKhorshid-release.apk
           retention-days: 1
 
   release:
     name: Create GitHub Release
     needs: build-apk
+    if: needs.build-apk.outputs.build_mode == 'production'
     runs-on: ubuntu-latest
 
     steps:
       - name: Download APK artifact
         uses: actions/download-artifact@v4
         with:
-          name: shirokhorshid-apk
+          name: shirokhorshid-apk-production
 
       - name: Set version info
         id: version

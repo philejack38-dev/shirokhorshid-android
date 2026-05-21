@@ -247,4 +247,33 @@
   <string name="conduit_fallback_timeout">Conduit‌های شیر و خورشید پس از %s پاسخ ندادند</string>
   <string name="conduit_fallback_trying_public">در حال تلاش با Conduit‌های عمومی\u2026</string>
   <string name="conduit_mode_status">حالت Conduit: %s</string>
+
+  <!-- CDN edge IP scanner -->
+  <string name="cdn_edge_scanner_launcher_title">اسکن سریع‌ترین IPهای لبه</string>
+  <string name="cdn_edge_scanner_launcher_summary">IPهای لبه Akamai/CDN قابل دسترسی از شبکه شما را پیدا کن و سریع‌ترین‌ها را در لیست IPهای سفارشی اعمال کن</string>
+  <string name="cdn_edge_scanner_title">اسکنر IP لبه</string>
+  <string name="cdn_edge_scanner_description">لیستی از IPهای شناخته‌شده لبه CDN را تست می‌کند و زمان TLS handshake را اندازه می‌گیرد. روی «اعمال» بزنید تا سریع‌ترین‌ها به لیست IPهای فرانتینگ CDN شما اضافه شوند. اسکن را روی همان شبکه‌ای اجرا کنید که واقعاً استفاده می‌کنید؛ نتایج مخصوص هر شبکه است.</string>
+  <string name="cdn_edge_scanner_aggressive">اسکن گسترده‌تر (کندتر، IPهای بیشتر)</string>
+  <string name="cdn_edge_scanner_start">شروع اسکن</string>
+  <string name="cdn_edge_scanner_stop">توقف</string>
+  <string name="cdn_edge_scanner_progress">%1$d / %2$d</string>
+  <string name="cdn_edge_scanner_best">سریع‌ترین: %1$s — %2$d میلی‌ثانیه</string>
+  <string name="cdn_edge_scanner_best_empty">در حال جستجو…</string>
+  <string name="cdn_edge_scanner_result_ms">%1$d میلی‌ثانیه</string>
+  <string name="cdn_edge_scanner_result_failed">ناموفق</string>
+  <string name="cdn_edge_scanner_apply">اعمال ۱۰ تای برتر</string>
+  <string name="cdn_edge_scanner_share">اشتراک</string>
+  <string name="cdn_edge_scanner_import">دریافت</string>
+  <string name="cdn_edge_scanner_applied">%1$d IP اعمال شد — برای اثرگذاری تونل را دوباره وصل کنید</string>
+  <string name="cdn_edge_scanner_imported">%1$d IP وارد شد</string>
+  <string name="cdn_edge_scanner_nothing_to_apply">هنوز نتیجه موفقی وجود ندارد</string>
+  <string name="cdn_edge_scanner_nothing_to_share">چیزی برای اشتراک نیست — اول یک اسکن اجرا کنید</string>
+  <string name="cdn_edge_scanner_share_subject">IPهای لبه شیر و خورشید</string>
+  <string name="cdn_edge_scanner_share_body">IPهای لبه شیر و خورشید (%1$s): %2$s</string>
+  <string name="cdn_edge_scanner_import_dialog_title">لیست IP را وارد کنید</string>
+  <string name="cdn_edge_scanner_import_dialog_hint">23.215.0.206, 23.212.250.91, …</string>
+  <string name="cdn_edge_scanner_copied">کپی شد: %1$s</string>
+  <string name="cdn_edge_scanner_no_valid_ips">هیچ IP معتبری در ورودی پیدا نشد</string>
+  <string name="cdn_edge_scanner_done">اسکن پایان یافت — %1$d موفق، %2$d ناموفق</string>
+  <string name="cdn_edge_scanner_cancelled">اسکن لغو شد</string>
 </resources>

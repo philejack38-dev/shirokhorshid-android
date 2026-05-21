@@ -253,4 +253,33 @@
     <string name="conduit_fallback_timeout">Shir o Khorshid conduits timed out after %s</string>
     <string name="conduit_fallback_trying_public">Trying public conduits\u2026</string>
     <string name="conduit_mode_status">Conduit mode: %s</string>
+
+    <!-- CDN edge IP scanner -->
+    <string name="cdn_edge_scanner_launcher_title">Scan for fastest edge IPs</string>
+    <string name="cdn_edge_scanner_launcher_summary">Find Akamai/CDN edge IPs reachable from your network and apply the fastest to the custom IP list</string>
+    <string name="cdn_edge_scanner_title">Edge IP Scanner</string>
+    <string name="cdn_edge_scanner_description">Probes a list of known CDN edge IPs and measures TLS handshake latency. Tap Apply to send the fastest ones to your CDN fronting custom IP list. Run this on the network you actually use — results are network-specific.</string>
+    <string name="cdn_edge_scanner_aggressive">Aggressive sweep (slower, more IPs)</string>
+    <string name="cdn_edge_scanner_start">Start scan</string>
+    <string name="cdn_edge_scanner_stop">Stop</string>
+    <string name="cdn_edge_scanner_progress">%1$d / %2$d</string>
+    <string name="cdn_edge_scanner_best">Best: %1$s — %2$d ms</string>
+    <string name="cdn_edge_scanner_best_empty">Searching…</string>
+    <string name="cdn_edge_scanner_result_ms">%1$d ms</string>
+    <string name="cdn_edge_scanner_result_failed">failed</string>
+    <string name="cdn_edge_scanner_apply">Apply top 10</string>
+    <string name="cdn_edge_scanner_share">Share</string>
+    <string name="cdn_edge_scanner_import">Import</string>
+    <string name="cdn_edge_scanner_applied">Applied %1$d IPs — restart tunnel for them to take effect</string>
+    <string name="cdn_edge_scanner_imported">Imported %1$d IPs</string>
+    <string name="cdn_edge_scanner_nothing_to_apply">No successful results yet</string>
+    <string name="cdn_edge_scanner_nothing_to_share">Nothing to share yet — run a scan first</string>
+    <string name="cdn_edge_scanner_share_subject">ShirOKhorshid edge IPs</string>
+    <string name="cdn_edge_scanner_share_body">ShirOKhorshid edge IPs (%1$s): %2$s</string>
+    <string name="cdn_edge_scanner_import_dialog_title">Paste IP list</string>
+    <string name="cdn_edge_scanner_import_dialog_hint">23.215.0.206, 23.212.250.91, …</string>
+    <string name="cdn_edge_scanner_copied">Copied %1$s</string>
+    <string name="cdn_edge_scanner_no_valid_ips">No valid IPs found in input</string>
+    <string name="cdn_edge_scanner_done">Scan complete — %1$d ok, %2$d failed</string>
+    <string name="cdn_edge_scanner_cancelled">Scan cancelled</string>
 </resources>

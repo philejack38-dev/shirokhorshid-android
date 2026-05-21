@@ -172,6 +172,17 @@ public class MoreOptionsPreferenceActivity extends LocalizedActivities.AppCompat
                 });
             }
 
+            Preference cdnEdgeScannerLauncher = preferences.findPreference("cdnEdgeScannerLauncher");
+            if (cdnEdgeScannerLauncher != null) {
+                cdnEdgeScannerLauncher.setOnPreferenceClickListener(preference -> {
+                    try {
+                        startActivity(new Intent(requireContext(), CdnEdgeScannerActivity.class));
+                    } catch (ActivityNotFoundException ignored) {
+                    }
+                    return true;
+                });
+            }
+
             // Beast mode (aggressive establishment)
             SwitchPreference beastModeSwitch =
                     (SwitchPreference) preferences.findPreference(getString(R.string.beastModePreference));

@@ -88,6 +88,11 @@
             android:inputType="textUri|textNoSuggestions"
             android:summary="@string/cdnFrontingCustomSniPreferenceSummary"
             android:title="@string/cdnFrontingCustomSniPreferenceTitle" />
+        <Preference
+            android:key="cdnEdgeScannerLauncher"
+            android:icon="@drawable/ic_cdn_edge"
+            android:title="@string/cdn_edge_scanner_launcher_title"
+            android:summary="@string/cdn_edge_scanner_launcher_summary" />
     </PreferenceCategory>
     <PreferenceCategory
         android:key="conduitCategory"
